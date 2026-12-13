@@ -33,6 +33,11 @@ export default function App() {
     setForm({ name: s.name, email: s.email, course: s.course });
   }
 
+  async function remove(id) {
+    await fetch(`/api/students/${id}`, { method: "DELETE" });
+    load();
+  }
+
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   return (
@@ -52,7 +57,10 @@ export default function App() {
           {students.map((s) => (
             <tr key={s.id}>
               <td>{s.id}</td><td>{s.name}</td><td>{s.email}</td><td>{s.course}</td>
-              <td><button onClick={() => startEdit(s)}>Edit</button></td>
+              <td>
+                <button onClick={() => startEdit(s)}>Edit</button>
+                <button onClick={() => remove(s.id)}>Delete</button>
+              </td>
             </tr>
           ))}
         </tbody>

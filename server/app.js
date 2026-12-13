@@ -47,3 +47,12 @@ app.put("/api/students/:id", async (req, res, next) => {
     next(err);
   }
 });
+app.delete("/api/students/:id", async (req, res, next) => {
+  try {
+    const { rowCount } = await pool.query("DELETE FROM students WHERE id=$1", [req.params.id]);
+    if (!rowCount) return res.status(404).json({ error: "Student not found" });
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
