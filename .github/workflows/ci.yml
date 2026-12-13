@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sms
+          POSTGRES_PASSWORD: sms123
+          POSTGRES_DB: students
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sms -d students"
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build React client
+        run: npm ci && npm run build
+        working-directory: client
+      - name: Install server dependencies
+        run: npm ci
+        working-directory: server
+      - name: Run tests
+        run: npm test
+        working-directory: server
+        env:
+          DATABASE_URL: postgresql://sms:sms123@localhost:5432/students
