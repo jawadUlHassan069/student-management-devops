@@ -1,8 +1,10 @@
 import express from "express";
 import { pool } from "./db.js";
+import { fileURLToPath } from "node:url";
 
 export const app = express();
 app.use(express.json());
+app.use(express.static(fileURLToPath(new URL("./public", import.meta.url))));
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
