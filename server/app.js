@@ -30,3 +30,20 @@ app.post("/api/students", async (req, res, next) => {
     next(err);
   }
 });
+
+app.put("/api/students/:id", async (req, res, next) => {
+  const { name, email, course } = req.body ?? {};
+  if (!name || !email || !course) {
+    return res.status(400).json({ error: "Name, email and course are required" });
+  }
+  try {
+    const { rows } = await pool.query(
+      "UPDATE students SET name=$1, email=$2, course=$3 WHERE id=$4 RETURNING *",
+      [name, email, course, req.params.id]
+    );
+    if (!rows.length) return res.status(404).json({ error: "Student not found" });
+    res.json(rows[0]);
+  } catch (err) {
+    next(err);
+  }
+});
