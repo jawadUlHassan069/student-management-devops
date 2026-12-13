@@ -42,7 +42,8 @@ export default function App() {
 
   return (
     <main>
-      <h1>Student Management System</h1>
+      <h1>🎓 Student Management System <small>v2.0</small></h1>
+      <p>Total students: <b>{students.length}</b></p>
       <form onSubmit={handleSubmit}>
         <input name="name" placeholder="Name" value={form.name} onChange={change} required />
         <input name="email" type="email" placeholder="Email" value={form.email} onChange={change} required />
