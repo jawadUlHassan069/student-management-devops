@@ -1,0 +1,33 @@
+---
+- name: Configure the Student Management System server
+  hosts: appservers
+  vars:
+    app_dir: /opt/student-management
+    app_env: production
+    app_port: 5000
+
+  tasks:
+    - name: Install dependencies
+      ansible.builtin.apt:
+        name: [curl, git, nodejs]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Configure application environment
+      ansible.builtin.template:
+        src: app.env.j2
+        dest: "{{ app_dir }}/app.env"
+        mode: "0600"
+
+    - name: Copy server package file
+      ansible.builtin.copy:
+        src: ../server/package.json
+        dest: "{{ app_dir }}/package.json"
+        mode: "0644"
